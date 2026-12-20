@@ -14,7 +14,7 @@ App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e 
 
 | Arquivo | O que faz |
 | --- | --- |
-| `conta_justa.html` | Interface (HTML, CSS e JavaScript em um arquivo só). |
+| `index.html` | Interface (HTML, CSS e JavaScript em um arquivo só). |
 | `AddDespesas.js` | `doPost`: ponto de entrada de todos os POSTs. Adiciona uma despesa, ou repassa para `deleteDespesa` quando recebe `action: "delete"`. |
 | `ListDespesas.js` | `doGet` e `listDespesas`: devolvem as despesas em JSON. |
 | `DeleteDespesas.js` | `deleteDespesa`: apaga uma linha da planilha, depois de conferir que ela é a despesa esperada. |
@@ -25,7 +25,7 @@ Os arquivos `.js` ficam todos no mesmo projeto do Apps Script e compartilham as 
 ## Como funciona
 
 ```
-conta_justa.html  ──POST (lançar/excluir)──▶  doPost  ──▶ planilha "Despesas"
+index.html  ──POST (lançar/excluir)──▶  doPost  ──▶ planilha "Despesas"
                   ◀──GET ?action=listDespesas── doGet  ──▶ planilha "Despesas"
 ```
 
@@ -79,7 +79,18 @@ O POST é enviado com `Content-Type: text/plain`, porque o Apps Script não resp
    - **Executar como:** você.
    - **Quem pode acessar:** qualquer pessoa.
 4. Copie a URL terminada em `/exec`.
-5. Abra o `conta_justa.html` no celular (ou hospede o arquivo, por exemplo no GitHub Pages). Na primeira abertura, a tela de configurações aparece sozinha: informe a URL, a chave e quem é você.
+5. Abra o `index.html` no celular (ou hospede o arquivo, por exemplo no GitHub Pages). Na primeira abertura, a tela de configurações aparece sozinha: informe a URL, a chave e quem é você.
+
+## Instalar no celular (tela cheia)
+
+O app é instalável (PWA) e, depois de instalado, abre em tela cheia, sem a barra de endereço. Para isso o site precisa estar em `https://` (por exemplo, no GitHub Pages).
+
+- **Android (Chrome):** abra o site, toque no menu ⋮ → **Instalar app** (ou **Adicionar à tela inicial**).
+- **iPhone (Safari):** abra o site, toque em Compartilhar → **Adicionar à Tela de Início**.
+
+Faça isso abrindo o link direto no Chrome ou no Safari, e não de dentro de outro app (como o WhatsApp). Depois de instalado, configure o app (URL, chave e nome) pelo ícone da tela inicial. As configurações ficam guardadas no navegador do aparelho.
+
+Arquivos usados: `manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `apple-touch-icon.png`.
 
 ## Atualizar o código do script
 
@@ -105,7 +116,7 @@ Cada celular precisa ser configurado uma vez. Se você limpar os dados do site n
 
 Para trocar a chave: altere `APP_KEY` nas propriedades do script e atualize a chave nas configurações de cada celular.
 
-As categorias e as opções de "Pago por" ficam no formulário do `conta_justa.html`.
+As categorias e as opções de "Pago por" ficam no formulário do `index.html`.
 
 ## Problemas comuns
 
