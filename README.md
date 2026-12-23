@@ -1,6 +1,6 @@
 # Conta Justa
 
-App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e Samya). O front-end é um único arquivo HTML, pensado para uso no celular, e os dados ficam em uma planilha do Google Sheets, acessada por um Web App do Google Apps Script.
+App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e Samya). O front-end é uma página estática (HTML, CSS e JavaScript), pensada para uso no celular, e os dados ficam em uma planilha do Google Sheets, acessada por um Web App do Google Apps Script.
 
 ## Funcionalidades
 
@@ -15,15 +15,34 @@ App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e 
 
 ## Estrutura do projeto
 
+```
+.
+├── index.html            Estrutura da página
+├── manifest.json         Configuração do app instalável (PWA)
+├── css/
+│   └── style.css         Estilos
+├── js/
+│   └── app.js            Lógica do app (telas, chamadas ao script)
+├── assets/
+│   └── icons/            Ícones do app
+└── google-scripts/       Código que roda no Google Apps Script
+    ├── AddDespesas.js
+    ├── ListDespesas.js
+    ├── DeleteDespesas.js
+    └── Auth.js
+```
+
 | Arquivo | O que faz |
 | --- | --- |
-| `index.html` | Interface (HTML, CSS e JavaScript em um arquivo só). |
-| `AddDespesas.js` | `doPost`: ponto de entrada de todos os POSTs. Adiciona uma despesa, ou repassa para `deleteDespesa` quando recebe `action: "delete"`. |
-| `ListDespesas.js` | `doGet`, `listDespesas` e `getAcerto`: devolvem as despesas e o delta do acerto em JSON. |
-| `DeleteDespesas.js` | `deleteDespesa`: apaga uma linha da planilha, depois de conferir que ela é a despesa esperada. |
-| `Auth.js` | `checkKey`: confere a chave de acesso enviada pelo app. |
+| `index.html` | Estrutura da interface. |
+| `css/style.css` | Estilos, incluindo tema claro e escuro. |
+| `js/app.js` | Lógica do app: configurações, chamadas ao script e telas. |
+| `google-scripts/AddDespesas.js` | `doPost`: ponto de entrada de todos os POSTs. Adiciona uma despesa, ou repassa para `deleteDespesa` quando recebe `action: "delete"`. |
+| `google-scripts/ListDespesas.js` | `doGet`, `listDespesas` e `getAcerto`: devolvem as despesas e o delta do acerto em JSON. |
+| `google-scripts/DeleteDespesas.js` | `deleteDespesa`: apaga uma linha da planilha, depois de conferir que ela é a despesa esperada. |
+| `google-scripts/Auth.js` | `checkKey`: confere a chave de acesso enviada pelo app. |
 
-Os arquivos `.js` ficam todos no mesmo projeto do Apps Script e compartilham as funções entre si. Um projeto só pode ter um `doPost` e um `doGet`, por isso eles ficam como porta de entrada e chamam as demais funções.
+Os arquivos de `google-scripts/` ficam todos no mesmo projeto do Apps Script e compartilham as funções entre si. Eles não são usados pelo site: só precisam ser colados no editor do Apps Script. Um projeto só pode ter um `doPost` e um `doGet`, por isso eles ficam como porta de entrada e chamam as demais funções.
 
 ## Como funciona
 
@@ -83,13 +102,13 @@ O POST é enviado com `Content-Type: text/plain`, porque o Apps Script não resp
 
 ## Instalação
 
-1. Abra a planilha, vá em **Extensões → Apps Script** e crie os arquivos `AddDespesas`, `ListDespesas`, `DeleteDespesas` e `Auth`, colando o conteúdo dos `.js` deste projeto.
+1. Abra a planilha, vá em **Extensões → Apps Script** e crie os arquivos `AddDespesas`, `ListDespesas`, `DeleteDespesas` e `Auth`, colando o conteúdo dos `.js` da pasta `google-scripts/`.
 2. Defina a chave de acesso: **Configurações do projeto (engrenagem) → Propriedades do script → Adicionar propriedade**, com o nome `APP_KEY` e uma senha longa e aleatória como valor. A chave não fica escrita no código.
 3. Clique em **Implantar → Nova implantação → App da Web**:
    - **Executar como:** você.
    - **Quem pode acessar:** qualquer pessoa.
 4. Copie a URL terminada em `/exec`.
-5. Abra o `index.html` no celular (ou hospede o arquivo, por exemplo no GitHub Pages). Na primeira abertura, a tela de configurações aparece sozinha: informe a URL, a chave e quem é você.
+5. Abra o `index.html` no celular (ou hospede o projeto, por exemplo no GitHub Pages). Na primeira abertura, a tela de configurações aparece sozinha: informe a URL, a chave e quem é você.
 
 ## Instalar no celular (tela cheia)
 
@@ -100,11 +119,11 @@ O app é instalável (PWA) e, depois de instalado, abre em tela cheia, sem a bar
 
 Faça isso abrindo o link direto no Chrome ou no Safari, e não de dentro de outro app (como o WhatsApp). Depois de instalado, configure o app (URL, chave e nome) pelo ícone da tela inicial. As configurações ficam guardadas no navegador do aparelho.
 
-Arquivos usados: `manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `apple-touch-icon.png`.
+Arquivos usados: `manifest.json` e os ícones da pasta `assets/icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png` e `apple-touch-icon.png`).
 
 ## Atualizar o código do script
 
-Salvar o código no editor do Apps Script **não** atualiza o Web App. Depois de qualquer alteração nos `.js`:
+Salvar o código no editor do Apps Script **não** atualiza o Web App. Depois de qualquer alteração nos `.js` de `google-scripts/`:
 
 **Implantar → Gerenciar implantações → editar (lápis) → Versão: Nova versão → Implantar.**
 
