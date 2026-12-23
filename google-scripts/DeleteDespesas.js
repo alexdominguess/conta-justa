@@ -1,6 +1,6 @@
 // Apaga a linha informada, mas só se ela ainda for a mesma despesa que o app
 // mostrou (confere descrição e valor). Chamada de dentro do doPost
-// (AddDespesas.js), que já segura o lock.
+// (doPost.js), que já confere a chave e segura o lock.
 function deleteDespesa(data) {
   const startRow = 8;
   const row = Number(data.row);

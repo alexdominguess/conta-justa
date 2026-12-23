@@ -1,32 +1,5 @@
-// Ponto de entrada para requisições GET do Web App.
-// Ex.: .../exec?action=listDespesas
-function doGet(e) {
-  const action = e && e.parameter ? e.parameter.action : "";
-
-  if (action === "listDespesas" || action === "getAcerto") {
-    try {
-      checkKey(e.parameter.key);
-    } catch (err) {
-      return ContentService
-        .createTextOutput(JSON.stringify({
-          success: false,
-          error: err.message
-        }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    return action === "getAcerto" ? getAcerto() : listDespesas(e);
-  }
-
-  return ContentService
-    .createTextOutput(JSON.stringify({
-      success: false,
-      error: "Unknown action."
-    }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function listDespesas(e) {
+// Devolve as despesas lançadas. Chamada de dentro do doGet (doGet.js).
+function listDespesas() {
   try {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
@@ -45,7 +18,7 @@ function listDespesas(e) {
 
     const values = sheet
       .getRange(8, 1, lastRow - 7, 13)
-      .getValues(); 
+      .getValues();
 
     const data = values
       // Guarda o número real da linha na planilha (começa na linha 8)
@@ -76,6 +49,7 @@ function listDespesas(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 }
+
 // Lê o sumário "Total a Pagar" da aba Despesas (J2:L5).
 // O Delta fica em K5, que é a célula de origem da mescla K5:L5.
 // Positivo = Alex paga à Samya; negativo = Samya paga ao Alex.
