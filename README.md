@@ -9,6 +9,9 @@ App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e 
 - **Relatório:** lista as despesas lançadas, da mais recente para a mais antiga, com o total e a quantidade.
   - Cada item tem uma lixeira para excluir o lançamento, com confirmação.
 - **Dashboard:** total gasto por categoria, em barras.
+- **Acerto:** mostra quem deve pagar a quem, por exemplo "Alex deve pagar R$ 1.329,11 à Samya".
+  - Lê o Delta do sumário "Total a Pagar" da planilha (célula `K5` da aba Despesas, que é a origem da mescla K5:L5). Positivo: Alex paga à Samya. Negativo: Samya paga ao Alex.
+  - Com diferença de até R$ 1, mostra "Tudo quitado".
 
 ## Estrutura do projeto
 
@@ -16,7 +19,7 @@ App web para registrar e acompanhar despesas compartilhadas de um casal (Alex e 
 | --- | --- |
 | `index.html` | Interface (HTML, CSS e JavaScript em um arquivo só). |
 | `AddDespesas.js` | `doPost`: ponto de entrada de todos os POSTs. Adiciona uma despesa, ou repassa para `deleteDespesa` quando recebe `action: "delete"`. |
-| `ListDespesas.js` | `doGet` e `listDespesas`: devolvem as despesas em JSON. |
+| `ListDespesas.js` | `doGet`, `listDespesas` e `getAcerto`: devolvem as despesas e o delta do acerto em JSON. |
 | `DeleteDespesas.js` | `deleteDespesa`: apaga uma linha da planilha, depois de conferir que ela é a despesa esperada. |
 | `Auth.js` | `checkKey`: confere a chave de acesso enviada pelo app. |
 
@@ -53,6 +56,13 @@ Todos usam a mesma URL do Web App (`/exec`) e exigem a chave de acesso (`key`). 
 ```
 ?action=listDespesas&key=SUA_CHAVE
 → { "success": true, "data": [ { "row": 8, "description": "...", "category": "...", "paidBy": "...", "totalExpense": 123.45 } ] }
+```
+
+**Acerto (GET)**
+
+```
+?action=getAcerto&key=SUA_CHAVE
+→ { "success": true, "delta": 1329.11 }
 ```
 
 **Adicionar (POST, corpo em JSON)**
@@ -109,6 +119,8 @@ Toque na engrenagem, no canto do cabeçalho, para abrir as configurações. Elas
 | URL do script | Endereço do Web App (`.../exec`). |
 | Chave de acesso | Mesmo valor da propriedade `APP_KEY` do Apps Script. |
 | Quem é você neste celular | Nome gravado na coluna "Registrado por". Não limita quem pagou: cada um pode lançar despesas pagas pelo outro. |
+
+Há também a opção **Tema** (Automático, Claro ou Escuro). Ela é aplicada na hora, guardada no aparelho e não depende do botão de salvar. "Automático" segue a configuração de tema do sistema do celular, e não a do navegador.
 
 Ao tocar em **Salvar e testar**, o app faz uma chamada de teste ao script e só guarda os dados se ela funcionar. Se as configurações estiverem vazias, o app abre direto nessa tela.
 

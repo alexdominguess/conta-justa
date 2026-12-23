@@ -660,6 +660,26 @@
         color: var(--surface);
       }
 
+      /* ---------- Acerto ---------- */
+      .settle-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 36px 22px;
+        text-align: center;
+      }
+
+      .settle-message {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .settle-message.done {
+        color: var(--success-fg);
+      }
+
       /* ---------- Barra de navegação inferior ---------- */
       .bottom-nav {
         position: fixed;
@@ -668,7 +688,7 @@
         bottom: 0;
         z-index: 10;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         height: calc(var(--nav-h) + env(safe-area-inset-bottom));
         padding: 8px 10px env(safe-area-inset-bottom);
         background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -910,6 +930,7 @@
                   <option value="Moradia">Moradia</option>
                   <option value="Outros">Outros</option>
                   <option value="Pets">Pets</option>
+                  <option value="Presentes">Pets</option>
                   <option value="Restaurante">Restaurante</option>
                   <option value="Saúde">Saúde</option>
                   <option value="Transporte">Transporte</option>
@@ -997,6 +1018,26 @@
             Abra esta aba para carregar os gráficos.
           </p>
           <div id="dashboardCharts"></div>
+        </div>
+      </section>
+
+      <!-- Acerto -->
+      <section
+        class="view"
+        id="settleView"
+      >
+        <div class="settle-card">
+          <p
+            class="status"
+            id="settleStatus"
+          >
+            Abra esta aba para ver o acerto.
+          </p>
+          <div
+            class="settle-message"
+            id="settleMessage"
+            hidden
+          ></div>
         </div>
       </section>
 
@@ -1101,8 +1142,8 @@
                 <label for="themeDark">Escuro</label>
               </div>
               <span class="hint">
-                O tema muda na hora e fica guardado neste aparelho.
-                "Automático" segue a configuração do sistema do celular.
+                O tema muda na hora e fica guardado neste aparelho. "Automático"
+                segue a configuração do sistema do celular.
               </span>
             </div>
 
@@ -1166,6 +1207,19 @@
           </svg>
         </span>
         Dashboard
+      </button>
+      <button
+        type="button"
+        class="tab-button"
+        data-view="settleView"
+        data-subtitle="Quem deve pagar a quem"
+      >
+        <span class="pill">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 7h13l-3-3M17 17H4l3 3" />
+          </svg>
+        </span>
+        Acerto
       </button>
     </nav>
 
@@ -1241,15 +1295,25 @@
       async function apiList(cfg) {
         cfg = cfg || settings;
         const url =
-          cfg.url +
-          "?action=listDespesas&key=" +
-          encodeURIComponent(cfg.key);
+          cfg.url + "?action=listDespesas&key=" + encodeURIComponent(cfg.key);
         const response = await fetch(url, { method: "GET" });
         const result = await response.json();
         if (!result.success || !Array.isArray(result.data)) {
           throw new Error(result.error || "Resposta inválida");
         }
         return result.data;
+      }
+
+      async function apiAcerto(cfg) {
+        cfg = cfg || settings;
+        const url =
+          cfg.url + "?action=getAcerto&key=" + encodeURIComponent(cfg.key);
+        const response = await fetch(url, { method: "GET" });
+        const result = await response.json();
+        if (!result.success || typeof result.delta !== "number") {
+          throw new Error(result.error || "Resposta inválida");
+        }
+        return result.delta;
       }
 
       const form = document.getElementById("expenseForm");
@@ -1267,6 +1331,8 @@
       const reportCount = document.getElementById("reportCount");
       const dashboardStatus = document.getElementById("dashboardStatus");
       const dashboardCharts = document.getElementById("dashboardCharts");
+      const settleStatus = document.getElementById("settleStatus");
+      const settleMessage = document.getElementById("settleMessage");
 
       let cachedReportData = null;
       let toastTimer = null;
@@ -1524,6 +1590,38 @@
         }
       }
 
+      // Delta (L5 da planilha): positivo = Alex paga à Samya; negativo = o inverso.
+      // Diferença de até R$ 1 conta como quitado.
+      async function loadSettle() {
+        settleStatus.hidden = false;
+        settleStatus.textContent = "Carregando acerto...";
+        settleMessage.hidden = true;
+
+        try {
+          const delta = await apiAcerto();
+
+          settleMessage.classList.remove("done");
+          if (Math.abs(delta) <= 1) {
+            settleMessage.textContent = "Tudo quitado";
+            settleMessage.classList.add("done");
+          } else if (delta > 0) {
+            settleMessage.textContent =
+              "Alex deve pagar " + formatCurrency(delta) + " à Samya";
+          } else {
+            settleMessage.textContent =
+              "Samya deve pagar " + formatCurrency(-delta) + " ao Alex";
+          }
+
+          settleStatus.hidden = true;
+          settleMessage.hidden = false;
+        } catch (error) {
+          settleStatus.textContent =
+            "Não foi possível carregar o acerto neste momento. (" +
+            (error && error.message ? error.message : error) +
+            ")";
+        }
+      }
+
       function showView(targetView, subtitle) {
         tabButtons.forEach(function (tabButton) {
           tabButton.classList.toggle(
@@ -1543,6 +1641,8 @@
           loadReport();
         } else if (targetView === "dashboardView") {
           loadDashboard();
+        } else if (targetView === "settleView") {
+          loadSettle();
         }
       }
 

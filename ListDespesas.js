@@ -3,7 +3,7 @@
 function doGet(e) {
   const action = e && e.parameter ? e.parameter.action : "";
 
-  if (action === "listDespesas") {
+  if (action === "listDespesas" || action === "getAcerto") {
     try {
       checkKey(e.parameter.key);
     } catch (err) {
@@ -15,7 +15,7 @@ function doGet(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    return listDespesas(e);
+    return action === "getAcerto" ? getAcerto() : listDespesas(e);
   }
 
   return ContentService
@@ -64,6 +64,44 @@ function listDespesas(e) {
       .createTextOutput(JSON.stringify({
         success: true,
         data: data
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        success: false,
+        error: err.message
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+// Lê o sumário "Total a Pagar" da aba Despesas (J2:L5).
+// O Delta fica em K5, que é a célula de origem da mescla K5:L5.
+// Positivo = Alex paga à Samya; negativo = Samya paga ao Alex.
+function getAcerto() {
+  try {
+    const sheet = SpreadsheetApp
+      .getActiveSpreadsheet()
+      .getSheetByName("Despesas");
+
+    const raw = sheet.getRange("K5").getValue();
+
+    // Number("") dá 0, então célula vazia precisa ser recusada à parte
+    if (raw === "" || raw === null) {
+      throw new Error("Delta (K5) is empty.");
+    }
+
+    const delta = Number(raw);
+
+    if (typeof raw === "boolean" || isNaN(delta)) {
+      throw new Error("Delta (K5) is not a number: " + raw);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        success: true,
+        delta: delta
       }))
       .setMimeType(ContentService.MimeType.JSON);
 
